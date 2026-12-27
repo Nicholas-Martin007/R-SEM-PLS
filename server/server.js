@@ -104,6 +104,7 @@ function createApp({ workspace = path.join(os.homedir(), 'PLS-Studio-Workspace')
       const file = path.basename(String(b.file)), s = store.read(path.join(ROOT, 'samples', file));
       const id = store.createProject(s.about.name);
       const t = importFile(s.csv, fs.readFileSync(path.join(ROOT, 'samples', path.basename(s.csv))), { missing: s.missing });
+      for (const c of t.columns) if (s.scales?.[c.name]) c.scale = s.scales[c.name];
       const data = store.put(id, 'data', { ...t, name: s.about.name });
       for (const m of s.models) store.put(id, 'models', { ...m, data });
       return { id };

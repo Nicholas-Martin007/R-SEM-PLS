@@ -88,6 +88,11 @@ cbsem <- function(X, m, set, group = NULL) {
   iv <- paste0("x", seq_along(m$item)); lv <- paste0("f", seq_along(m$cons)); D <- as.data.frame(X[, m$item, drop = FALSE]); names(D) <- iv
   cfa <- isTRUE(set$cfa); syn <- unlist(lapply(seq_along(m$cons), function(j) { b <- which(m$block == j); c(paste(lv[j], "=~", paste(iv[b], collapse = " + ")), if (length(b) == 1) paste(iv[b], "~~ 0*", iv[b])) }))
   if (!cfa) syn <- c(syn, unlist(lapply(m$endo, function(j) paste(lv[match(j, m$cons)], "~", paste(lv[m$D[, j] > 0], collapse = " + ")))))
+  # Correlations drawn by the user: between constructs (or their residuals), or between two indicator error terms.
+  cr <- lapply(m$cor, function(q) { k <- identical(q$kind, "c"); id <- if (k) lv[match(c(q$a, q$b), m$cons)] else iv[match(c(q$a, q$b), m$item)]
+    if (anyNA(id)) fail("A correlation refers to an item that is not in the model: ", q$a, " and ", q$b)
+    if (!k && any(lengths(m$items)[m$block[match(c(q$a, q$b), m$item)]] == 1)) fail("A single indicator has no error term, so it cannot be correlated: ", q$a, " and ", q$b); id })
+  syn <- c(syn, vapply(cr, function(id) paste(id[1], "~~", id[2]), ""))
   if (!is.null(group)) D$g <- group
   nm <- function(v) { o <- v; k <- match(v, iv); o[!is.na(k)] <- m$item[k[!is.na(k)]]; k <- match(v, lv); o[!is.na(k)] <- m$cons[k[!is.na(k)]]; o }
   run <- function(...) { a <- list(model = syn, data = D, estimator = set$estimator %||% "ML", std.lv = FALSE, ...); if (!is.null(group)) a$group <- "g"
@@ -122,7 +127,7 @@ cbsem <- function(X, m, set, group = NULL) {
       section("Quality criteria", "Model fit", tbl(cbind(`Estimated model` = unclass(fit)), "Fit summary"), note("Common guidelines: CFI and TLI at least 0.90 (better 0.95), RMSEA at most 0.08 (better 0.06), SRMR at most 0.08.")), if (length(r2)) section("Quality criteria", "R-square", tbl(cbind(`R-square` = r2), "Overview")),
       if (length(rel)) section("Quality criteria", "Construct reliability and validity", tbl(rel, "Overview", list(`Cronbach's alpha` = "rel", `Composite reliability (rho_c)` = "rel", `Average variance extracted (AVE)` = "ave"))), section("Quality criteria", "Discriminant validity", tbl(h, "HTMT", "htmt"), tbl(fl, "Fornell-Larcker criterion")),
       if (!is.null(mi) && nrow(mi)) section("Quality criteria", "Modification indices", tbl(mt, "Largest 40")), section("Algorithm", "Setting", tbl(data.frame(Value = c("lavaan", set$estimator %||% "ML", as.character(nrow(X)), if (B) paste("bootstrap,", B, "samples") else "standard"), row.names = c("Engine", "Estimator", "Observations", "Standard errors")), "Setting"), if (length(warns)) note(paste("lavaan warnings:", paste(warns, collapse = "\n"))) else note("No warnings.")))),
-    canvas = list(paths = if (is.null(P)) list() else lapply(seq_len(nrow(on)), function(q) list(from = m$lv[on[q, 1]], to = m$lv[on[q, 2]], coef = P[pk[q], 2], p = P[pk[q], 5], t = abs(P[pk[q], 4]))), items = lapply(seq_along(m$item), function(q) list(construct = m$cons[m$block[q]], item = m$item[q], loading = l[q], weight = NULL, p = LO[ik[q], 5], t = LO[ik[q], 4])), constructs = lapply(m$cons, function(j) list(name = j, r2 = if (j %in% names(r2)) r2[[j]]))))
+    canvas = list(correlations = lapply(cr, function(id) { q <- pe[pe$op == "~~" & ((pe$lhs == id[1] & pe$rhs == id[2]) | (pe$lhs == id[2] & pe$rhs == id[1])), ][1, ]; list(coef = q$std.all, p = q$pvalue, t = abs(q$z)) }), paths = if (is.null(P)) list() else lapply(seq_len(nrow(on)), function(q) list(from = m$lv[on[q, 1]], to = m$lv[on[q, 2]], coef = P[pk[q], 2], p = P[pk[q], 5], t = abs(P[pk[q], 4]))), items = lapply(seq_along(m$item), function(q) list(construct = m$cons[m$block[q]], item = m$item[q], loading = l[q], weight = NULL, p = LO[ik[q], 5], t = LO[ik[q], 4])), constructs = lapply(m$cons, function(j) list(name = j, r2 = if (j %in% names(r2)) r2[[j]]))))
 }
 
 # ---- GSCA through cSEM ---------------------------------------------------------------------
@@ -143,7 +148,7 @@ gsca <- function(X, m, set) {
   rl <- list(`P values` = "p")
   list(sections = list(section("Final results", "Path coefficients", tbl(x[seq_len(np), , drop = FALSE], "List", rl)), section("Final results", "Outer loadings", tbl(x[np + ni + seq_len(ni), , drop = FALSE], "List", rl)), section("Final results", "Outer weights", tbl(x[np + seq_len(ni), , drop = FALSE], "List", rl)),
       section("Quality criteria", "R-square", tbl(cbind(`R-square` = r2), "Overview")), section("Quality criteria", "Model fit", tbl(cbind(Value = c(FIT = fitv, AFIT = af)), "Overall fit"), note("FIT is the share of the total variance of all indicators and constructs that the model explains."))),
-    canvas = list(paths = lapply(seq_len(np), function(k) list(from = m$lv[on[k, 1]], to = m$lv[on[k, 2]], coef = x[k, 1], t = x[k, 4], p = x[k, 5])), items = lapply(seq_len(ni), function(k) list(construct = m$cons[m$block[k]], item = m$item[k], loading = L[k], weight = O[np + k], t = x[np + ni + k, 4], p = x[np + ni + k, 5])), constructs = lapply(m$cons, function(j) list(name = j, r2 = if (j %in% en) r2[[j]]))))
+    canvas = list(paths = lapply(seq_len(np), function(k) list(from = m$lv[on[k, 1]], to = m$lv[on[k, 2]], coef = x[k, 1], t = x[k, 4], p = x[k, 5])), items = lapply(seq_len(ni), function(k) list(construct = m$cons[m$block[k]], item = m$item[k], loading = L[k], weight = O[np + k], t = x[np + (if (m$mode[m$block[k]] == "B") 0 else ni) + k, 4], p = x[np + (if (m$mode[m$block[k]] == "B") 0 else ni) + k, 5])), constructs = lapply(m$cons, function(j) list(name = j, r2 = if (j %in% en) r2[[j]]))))
 }
 
 # ---- Gaussian copula -----------------------------------------------------------------------

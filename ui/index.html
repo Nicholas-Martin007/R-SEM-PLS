@@ -14,9 +14,9 @@
 <main id="work">
   <aside id="side" aria-label="Navigation"></aside>
   <div id="split" role="separator" aria-orientation="vertical" aria-label="Resize navigation" tabindex="0"></div>
-  <section id="detail" aria-label="Details"></section>
+  <section id="pane" aria-label="Details"><header class="head" id="head"></header><div id="detail"></div></section>
 </main>
-<footer id="status"><span id="status-text" role="status"></span><span id="status-right"></span></footer>
+<footer id="status"><div id="foot-side"></div><div><span id="foot-main"></span><span id="status-text" role="status"></span><span class="grow"></span><span id="status-right" role="status"></span><span id="foot-view"></span></div></footer>
 <div id="toasts" role="alert"></div>
 <script type="module" src="js/main.js"></script>
 </body>

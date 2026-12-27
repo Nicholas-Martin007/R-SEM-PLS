@@ -39,33 +39,33 @@ const F = {
 };
 const PLS = ['scheme', 'maxit', 'stop', 'missing'], BOOT = ['subsamples', 'ci', 'tails', 'alpha', 'seed', 'parallel'];
 const C = (key, group, name, text, fields, extra = {}) => ({ key, calc: extra.calc || key, group, name, text, fields, ...extra });
-const STD = 'Estimate', VAL = 'Assess', GRP = 'Groups and segments', OTH = 'More';
+const STD = 'Standard algorithms', CON = 'Consistent algorithms', OTH = 'More methods';
 
 export const CALCS = {
   pls: [
     C('pls', STD, 'PLS-SEM algorithm', 'Estimates the path model and reports loadings, reliability, validity, R-square and fit.', [...PLS, 'weight']),
-    C('plsc', STD, 'Consistent PLS-SEM algorithm', 'Corrects reflective constructs for measurement error (PLSc).', PLS, { calc: 'pls', fixed: { consistent: true } }),
     C('bootstrap', STD, 'Bootstrapping', 'Tests the significance of paths, indirect effects, loadings, weights and quality criteria.', [...BOOT.slice(0, 1), 'complete', ...BOOT.slice(1), ...PLS, 'weight']),
-    C('bootstrapc', STD, 'Consistent bootstrapping', 'Bootstrapping for the consistent PLS algorithm.', [...BOOT.slice(0, 1), 'complete', ...BOOT.slice(1), ...PLS], { calc: 'bootstrap', fixed: { consistent: true } }),
-    C('predict', VAL, 'PLSpredict / CVPAT', 'Out-of-sample predictive power with k-fold cross-validation.', ['folds', 'reps', 'technique', 'seed', 'missing']),
-    C('blindfolding', VAL, 'Blindfolding', 'Stone-Geisser Q². Legacy procedure: PLSpredict is preferred today.', ['distance', 'missing']),
-    C('ipma', VAL, 'Importance-performance map (IPMA)', 'Compares the importance and the performance of the predecessors of a target construct.', ['target', 'scope', 'scaleMin', 'scaleMax', 'missing']),
-    C('cta', VAL, 'Confirmatory tetrad analysis (CTA-PLS)', 'Tests whether a construct with four or more indicators should be reflective or formative.', ['subsamples', 'alpha', 'seed', 'parallel', 'missing']),
-    C('nca', VAL, 'Necessary condition analysis (NCA)', 'Finds conditions that must be present for a high outcome, using construct scores.', ['target', 'permutations', 'seed', 'parallel', 'missing']),
-    C('copula', VAL, 'Gaussian copula (endogeneity)', 'Tests the paths you marked with the Gaussian copula tool.', ['subsamples', 'seed', 'parallel', 'missing']),
-    C('mga', GRP, 'Bootstrap multigroup analysis', 'Compares two groups with PLS-MGA, parametric and Welch-Satterthwaite tests.', ['groups', 'subsamples', 'tails', 'alpha', 'seed', 'parallel', 'missing']),
-    C('mgac', GRP, 'Consistent bootstrap multigroup analysis', 'Multigroup analysis based on consistent PLS.', ['groups', 'subsamples', 'tails', 'alpha', 'seed', 'parallel', 'missing'], { calc: 'mga', fixed: { consistent: true } }),
-    C('permutation', GRP, 'Permutation multigroup analysis and MICOM', 'Permutation test of group differences plus measurement invariance.', ['groups', 'permutations', 'tails', 'alpha', 'seed', 'parallel', 'missing']),
-    C('permutationc', GRP, 'Consistent permutation', 'Permutation test based on consistent PLS.', ['groups', 'permutations', 'tails', 'alpha', 'seed', 'parallel', 'missing'], { calc: 'permutation', fixed: { consistent: true } }),
-    C('fimix', GRP, 'Finite mixture segmentation (FIMIX-PLS)', 'Uncovers unobserved segments in the structural model.', ['segments', 'upto', 'starts', 'seed', 'missing']),
-    C('pos', GRP, 'Prediction-oriented segmentation (PLS-POS)', 'Assigns cases to segments that maximize the explained variance.', ['segments', 'fimixStart', 'posStarts', 'posIter', 'seed', 'missing']),
+    C('blindfolding', STD, 'Blindfolding', 'Stone-Geisser Q². Legacy procedure: PLSpredict is preferred today.', ['distance', 'missing']),
+    C('cta', STD, 'Confirmatory tetrad analysis (CTA-PLS)', 'Tests whether a construct with four or more indicators should be reflective or formative.', ['subsamples', 'alpha', 'seed', 'parallel', 'missing']),
+    C('ipma', STD, 'Importance-performance map (IPMA)', 'Compares the importance and the performance of the predecessors of a target construct.', ['target', 'scope', 'scaleMin', 'scaleMax', 'missing']),
+    C('predict', STD, 'PLSpredict / CVPAT', 'Out-of-sample predictive power with k-fold cross-validation.', ['folds', 'reps', 'technique', 'seed', 'missing']),
+    C('fimix', STD, 'Finite mixture segmentation (FIMIX-PLS)', 'Uncovers unobserved segments in the structural model.', ['segments', 'upto', 'starts', 'seed', 'missing']),
+    C('pos', STD, 'Prediction-oriented segmentation (PLS-POS)', 'Assigns cases to segments that maximize the explained variance.', ['segments', 'fimixStart', 'posStarts', 'posIter', 'seed', 'missing']),
+    C('mga', STD, 'Bootstrap multigroup analysis', 'Compares two groups with PLS-MGA, parametric and Welch-Satterthwaite tests.', ['groups', 'subsamples', 'tails', 'alpha', 'seed', 'parallel', 'missing']),
+    C('permutation', STD, 'Permutation multigroup analysis and MICOM', 'Permutation test of group differences plus measurement invariance.', ['groups', 'permutations', 'tails', 'alpha', 'seed', 'parallel', 'missing']),
+    C('plsc', CON, 'Consistent PLS-SEM algorithm', 'Corrects reflective constructs for measurement error (PLSc).', PLS, { calc: 'pls', fixed: { consistent: true } }),
+    C('bootstrapc', CON, 'Consistent bootstrapping', 'Bootstrapping for the consistent PLS algorithm.', [...BOOT.slice(0, 1), 'complete', ...BOOT.slice(1), ...PLS], { calc: 'bootstrap', fixed: { consistent: true } }),
+    C('mgac', CON, 'Consistent bootstrap multigroup analysis', 'Multigroup analysis based on consistent PLS.', ['groups', 'subsamples', 'tails', 'alpha', 'seed', 'parallel', 'missing'], { calc: 'mga', fixed: { consistent: true } }),
+    C('permutationc', CON, 'Consistent permutation', 'Permutation test based on consistent PLS.', ['groups', 'permutations', 'tails', 'alpha', 'seed', 'parallel', 'missing'], { calc: 'permutation', fixed: { consistent: true } }),
+    C('nca', OTH, 'Necessary condition analysis (NCA)', 'Finds conditions that must be present for a high outcome, using construct scores.', ['target', 'permutations', 'seed', 'parallel', 'missing']),
+    C('copula', OTH, 'Gaussian copula (endogeneity)', 'Tests the paths you marked with the Gaussian copula tool.', ['subsamples', 'seed', 'parallel', 'missing']),
     C('pca', OTH, 'Principal component analysis (PCA)', 'Components, loadings, KMO and Bartlett test for a set of indicators.', ['block']),
     C('power', OTH, 'Sample size and power', 'Minimum sample size with the inverse square root method.', ['alpha', 'power']),
   ],
   cbsem: [
     C('cbsem', STD, 'CB-SEM algorithm', 'Covariance-based SEM or CFA, estimated with lavaan.', ['cfa', 'estimator', 'missing']),
     C('cbsemb', STD, 'CB-SEM bootstrapping', 'Bootstrap standard errors and percentile intervals.', ['cfa', 'subsamples', 'seed', 'missing'], { calc: 'cbsem', fixed: { bootstrap: true }, defaults: { subsamples: 1000 } }),
-    C('cbsem_mga', GRP, 'Multigroup analysis and invariance', 'Configural, metric, scalar and strict invariance for two groups.', ['groups', 'cfa', 'estimator', 'missing']),
+    C('cbsem_mga', STD, 'Multigroup analysis and invariance', 'Configural, metric, scalar and strict invariance for two groups.', ['groups', 'cfa', 'estimator', 'missing']),
     C('pca', OTH, 'Principal component analysis (PCA)', 'Components, loadings, KMO and Bartlett test.', ['block']),
   ],
   gsca: [C('gsca', STD, 'GSCA algorithm and bootstrapping', 'Generalized structured component analysis, estimated with cSEM.', ['subsamples', 'seed', 'parallel', 'missing'], { defaults: { subsamples: 1000 } })],
@@ -74,14 +74,26 @@ export const CALCS = {
     C('regression', STD, 'Linear regression', 'OLS with ANOVA, robust standard errors and collinearity checks.', ['dependent']),
     C('regressionb', STD, 'Regression bootstrapping', 'Adds bootstrap standard errors and intervals.', ['dependent', 'subsamples', 'seed', 'parallel'], { calc: 'regression', fixed: { bootstrap: true } }),
     C('logistic', STD, 'Logistic regression', 'For a dependent variable coded 0/1.', ['dependent'], { calc: 'regression', fixed: { logistic: true } }),
-    C('nca', VAL, 'Necessary condition analysis (NCA)', 'Ceiling lines, effect sizes and bottleneck table.', ['target', 'permutations', 'seed', 'parallel', 'missing']),
+    C('nca', OTH, 'Necessary condition analysis (NCA)', 'Ceiling lines, effect sizes and bottleneck table.', ['target', 'permutations', 'seed', 'parallel', 'missing']),
   ],
 };
 export const TYPES = { pls: 'PLS-SEM', cbsem: 'CB-SEM', gsca: 'GSCA', process: 'Path analysis / PROCESS', regression: 'Regression' };
 
-function groupField(data, model, old = {}) {
+export function groupColumns(data, model) {
   const used = new Set(model.constructs.flatMap((c) => c.indicators));
-  const cols = data.columns.map((c, j) => ({ ...c, set: c.kind === 'text' ? [] : [...new Set(data.values[j].filter((v) => v !== null))].sort((a, b) => a - b) })).filter((c) => c.set.length > 1 && c.set.length <= 30 && !used.has(c.name));
+  return data.columns.map((c, j) => ({ ...c, set: c.kind === 'text' ? [] : [...new Set(data.values[j].filter((v) => v !== null))].sort((a, b) => a - b) })).filter((c) => c.set.length > 1 && c.set.length <= 30 && !used.has(c.name));
+}
+// Why a calculation cannot run on this model yet, or an empty text. Shown in the menu instead of failing later.
+export function blocked(c, model, data) {
+  if (!model.constructs.length) return 'Draw a model first.';
+  if (c.fields.includes('groups') && !groupColumns(data, model).length) return 'Needs a grouping variable with 2 to 30 values that is not an indicator in the model.';
+  if (c.key === 'copula' && !model.copulas.length) return 'Mark paths with the Gaussian copula tool first.';
+  if (c.key === 'cta' && !model.constructs.some((q) => q.indicators.length > 3)) return 'Needs a construct with at least four indicators.';
+  if (!['pca', 'power', 'cbsem', 'cbsemb', 'cbsem_mga'].includes(c.key) && !model.paths.length) return 'Connect the constructs first.';
+  return '';
+}
+function groupField(data, model, old = {}) {
+  const cols = groupColumns(data, model);
   if (!cols.length) throw new Error('No grouping variable found. It needs 2 to 30 distinct values and must not be an indicator in the model.');
   const pick = h('select', { id: 'f-group', onchange: () => draw() }, cols.map((c) => h('option', { value: c.name, selected: c.name === old.group }, c.name))), box = h('div', { class: 'row full', style: 'align-items:flex-start' });
   let a, b;
@@ -94,6 +106,7 @@ function groupField(data, model, old = {}) {
 
 export async function askSettings(c, model, data) {
   const memory = settings[`calc.${c.key}`] || {}, readers = [], endo = model.constructs.map((q) => q.name).filter((n) => model.paths.some((p) => p[1] === n));
+  const TAB = { scheme: 'PLS setup', maxit: 'PLS setup', stop: 'PLS setup', missing: 'Data', weight: 'Data' };
   const nodes = c.fields.map((key) => {
     if (key === 'groups') { const g = groupField(data, model, memory); readers.push(g.read); return g.nodes; }
     const f = F[key], id = `f-${key}`, start = memory[key] ?? c.defaults?.[key] ?? f.value; let input, read;
@@ -104,17 +117,30 @@ export async function askSettings(c, model, data) {
       input = h('select', { id }, Object.entries(opts).map(([v, t]) => h('option', { value: v, selected: String(start ?? endo.at(-1)) === v }, t))); if (f.type === 'endo' && !endo.includes(start)) input.value = endo.at(-1); read = () => (f.bool ? input.value === 'true' : input.value); }
     readers.push(() => ({ [key]: read() })); return [h('label', { for: id }, f.label), h('div', {}, input, f.help && h('small', {}, f.help))];
   });
-  const open = h('input', { type: 'checkbox', checked: true, id: 'f-open' });
-  return dialog(c.name, h('div', {}, h('p', { class: 'muted' }, c.text), h('div', { class: 'form' }, nodes), h('label', { class: 'row', style: 'margin-top:14px' }, open, 'Open report')), [
-    { label: 'Cancel', value: null }, { label: 'Default settings', action: () => { settings[`calc.${c.key}`] = null; return 'reset'; } },
-    { label: 'Start calculation', primary: true, action: () => { const st = Object.assign({}, ...readers.map((r) => r())); settings[`calc.${c.key}`] = st; return { settings: { ...st, ...c.fixed }, open: open.checked }; } }]);
+  const open = h('input', { type: 'checkbox', checked: true, id: 'f-open' }), name = { bootstrap: 'Bootstrapping setup' }[c.calc] || 'Setup', tabs = [...new Set(c.fields.map((k) => TAB[k] || name))].sort((a, b) => (a === name ? -1 : b === name ? 1 : a === 'Data' ? 1 : -1));
+  // All tabs stay in the page, so every setting is read and checked no matter which tab is open.
+  const panes = tabs.map((t, i) => h('div', { class: 'form', role: 'tabpanel', 'aria-label': t, style: i ? 'display:none' : null }, nodes.filter((_, k) => (TAB[c.fields[k]] || name) === t)));
+  const show = (i) => { panes.forEach((p, k) => { p.style.display = k === i ? '' : 'none'; }); [...bar.children].forEach((b, k) => b.setAttribute('aria-selected', String(k === i))); }, bar = h('div', { class: 'tabs', role: 'tablist' }, tabs.map((t, i) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(!i), onclick: () => show(i) }, t)));
+  panes.forEach((p, i) => p.addEventListener('invalid', () => show(i), true));
+  return dialog(c.name, h('div', { style: 'min-width:520px;min-height:200px' }, tabs.length > 1 && bar, panes, h('label', { class: 'row', style: 'margin-top:16px;justify-content:flex-end' }, open, 'Open report')), [
+    { label: 'Default settings', link: true, action: () => { settings[`calc.${c.key}`] = null; return 'reset'; } }, { label: 'Cancel', value: null },
+    { label: 'Start calculation', primary: true, action: () => { const st = Object.assign({}, ...readers.map((r) => r())); settings[`calc.${c.key}`] = st; return { settings: { ...st, ...c.fixed }, open: open.checked }; } }], c.text);
 }
 
-export async function run(c, st, model, data, project) {
+async function start(c, st, model, data, project) {
   const set = Object.fromEntries(Object.entries(st).filter(([, v]) => v !== null && v !== ''));
   if (c.calc === 'pca') set.variables = [...new Set(model.constructs.filter((q) => set.block === '*' || q.name === set.block).flatMap((q) => q.indicators))];
   if (c.calc === 'regression') { const one = (n) => { const q = model.constructs.find((k) => k.name === n); if (q.indicators.length !== 1) throw new Error(`Regression variables need exactly one indicator: ${n} has ${q.indicators.length}.`); return q.indicators[0]; }; set.independent = model.paths.filter((p) => p[1] === set.dependent).map((p) => one(p[0])); set.dependent = one(set.dependent); }
-  const { id } = await api('calc/start', { project, data: data.id, calc: c.calc, settings: set, model: { constructs: model.constructs.map(({ name, mode, indicators }) => ({ name, mode, indicators })), paths: model.paths, interactions: model.interactions, copulas: model.copulas } });
+  return (await api('calc/start', { project, data: data.id, calc: c.calc, settings: set, model: { constructs: model.constructs.map(({ name, mode, indicators }) => ({ name, mode, indicators })), paths: model.paths, interactions: model.interactions, copulas: model.copulas, correlations: model.correlations || [] } })).id;
+}
+// Runs without a dialog, for automatic recalculation. stopped() tells that a newer run has replaced this one.
+export async function runQuiet(c, model, data, project, stopped) {
+  const st = { ...Object.fromEntries(c.fields.filter((k) => F[k]?.value !== undefined).map((k) => [k, F[k].value])), ...c.defaults, ...settings[`calc.${c.key}`], ...c.fixed }, id = await start(c, st, model, data, project);
+  for (;;) { await new Promise((r) => setTimeout(r, 120)); if (stopped()) { await api('calc/cancel', { id }); return null; } if ((await api('calc/status', { id })).done) break; }
+  const r = await api('calc/result', { id }); if (!r.ok) throw new Error(r.error); return r;
+}
+export async function run(c, st, model, data, project) {
+  const id = await start(c, st, model, data, project);
   const bar = h('progress', { max: 1, 'aria-label': 'Progress' }), text = h('p', { role: 'status' }, 'Starting R…'), t0 = Date.now(); let stop = false, close;
   const shown = dialog(c.name, (cl) => { close = cl; return h('div', {}, text, bar); }, [{ label: 'Cancel calculation', action: async () => { stop = true; await api('calc/cancel', { id }); return null; } }]);
   try {

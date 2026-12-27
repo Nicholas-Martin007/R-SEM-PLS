@@ -31,7 +31,7 @@ class Store {
   }
   head(project, kind, id) {
     const v = this.read(this.file(project, kind, id));
-    return { id, name: v.name, type: v.type, n: v.n, columns: kind === 'data' ? v.columns.length : undefined, calc: v.calc, created: v.created };
+    return { id, name: v.name, type: v.type, n: v.n, columns: kind === 'data' ? v.columns.length : undefined, calc: v.calc, calcName: v.calcName, modelId: v.modelId, created: v.created };
   }
   createProject(name) {
     const id = crypto.randomBytes(6).toString('hex');

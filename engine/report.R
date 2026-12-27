@@ -66,7 +66,7 @@ pls_sections <- function(e, m, set, X) {
             tbl(fl, "Fornell-Larcker criterion"), tbl(e$cross[!duplicated(m$item), , drop = FALSE], "Cross loadings")),
     section("Quality criteria", "Collinearity statistics (VIF)", tbl(cbind(VIF = vo), "Outer model - list", "vif"), tbl(cut(e$vif, D > 0), "Inner model - matrix", "vif"),
             tbl(cbind(VIF = setNames(e$vif[D > 0], names(pr$paths))), "Inner model - list", "vif")),
-    section("Quality criteria", "Model fit", tbl(fit, "Fit summary"), note("Reflective blocks use the common factor model, formative blocks the composite model. SRMR below 0.08 is usually read as good fit.")),
+    section("Quality criteria", "Model fit", tbl(fit, "Fit summary"), gof_table(e, m), note("Reflective blocks use the common factor model, formative blocks the composite model. SRMR below 0.08 is usually read as good fit."), note("GoF is the square root of mean AVE times mean R-square, over reflective constructs with several indicators. Common labels: 0.10 small, 0.25 medium, 0.36 large. Henseler and Sarstedt (2013) showed that GoF cannot separate valid from invalid models, so report SRMR as well.")),
     section("Quality criteria", "Model selection criteria", tbl(ic, "Overview"), note("Use these to compare models with the same endogenous construct: lower is better. BIC is the recommended criterion for prediction-oriented selection.")),
     section("Algorithm", "Setting", tbl(settings_table(set, m, nrow(X)), "Setting")),
     section("Algorithm", "Stop criterion changes", if (length(e$changes)) tbl(cbind(`Largest weight change` = setNames(e$changes, paste("Iteration", seq_along(e$changes)))), "Iterations") else note("This weighting scheme does not iterate.")),
@@ -92,14 +92,23 @@ settings_table <- function(set, m, n) {
   data.frame(Value = as.character(v), row.names = names(v))
 }
 
+# Goodness of Fit after Tenenhaus et al. (2005), still asked for in many theses.
+gof_table <- function(e, m) {
+  k <- m$cons[m$mode == "A" & lengths(m$items) > 1]; if (!length(k) || !length(e$r2)) return(NULL)
+  a <- mean(unlist(e$ave[k])); r <- mean(unlist(e$r2)); tbl(cbind(Value = c(`Mean AVE` = a, `Mean R-square` = r, GoF = sqrt(a * r))), "Goodness of Fit (GoF)")
+}
+
 simple_slope <- function(e, m, i) {
   if (length(unique(i$factors)) == 1) {
     x <- seq(-2, 2, .1); f <- i$factors[1]; y <- e$B[f, i$target] * x + e$B[i$name, i$target] * x^2
     return(chart("line", i$name, x = I(x), series = list(list(name = "Quadratic effect", y = I(y))), xlab = f, ylab = i$target))
   }
-  x <- c(-1, 1); f <- i$factors; b <- e$B[, i$target]
-  chart("line", paste(f[1], "x", paste(f[-1], collapse = " x ")), x = I(x), xlab = f[1], ylab = i$target, series = lapply(c(-1, 0, 1), function(z)
-    list(name = paste0(paste(f[-1], collapse = " x "), " at ", c("-1 SD", "Mean", "+1 SD")[z + 2]), y = I(b[f[1]] * x + b[f[2]] * z + b[i$name] * x * z^(length(f) - 1)))))
+  # Every lower-order interaction of the same constructs on the same outcome belongs in the slope as well.
+  x <- c(-1, 1); f <- i$factors; b <- e$B[, i$target]; sub <- Filter(function(k) k$target == i$target && all(k$factors %in% f), m$inter)
+  y <- function(at) b[f[1]] * x + sum(b[f[-1]] * at) + Reduce(`+`, lapply(sub, function(k) b[k$name] * Reduce(`*`, lapply(k$factors, function(q) if (q == f[1]) x else at[[q]]))))
+  grid <- if (length(f) == 2) lapply(c(-1, 0, 1), function(z) c(z)) else list(c(-1, -1), c(1, -1), c(-1, 1), c(1, 1))
+  chart("line", paste(f[1], "x", paste(f[-1], collapse = " x ")), x = I(x), xlab = f[1], ylab = i$target, series = lapply(grid, function(z)
+    list(name = paste(f[-1], "at", c("-1 SD", "Mean", "+1 SD")[z + 2], collapse = ", "), y = I(unname(y(setNames(z, f[-1])))))))
 }
 
 canvas_values <- function(e, m, b = NULL, set = NULL) {

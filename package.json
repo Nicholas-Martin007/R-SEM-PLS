@@ -1,6 +1,6 @@
 {
   "name": "pls-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Desktop application for PLS-SEM and related methods, powered by R",
   "license": "GPL-3.0-only",
   "private": true,

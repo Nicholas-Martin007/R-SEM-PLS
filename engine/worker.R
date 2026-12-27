@@ -24,7 +24,7 @@ main <- function(q) {
   if (calc == "describe") return(done(list(section("Data", "Indicators", tbl(moments(d[, colSums(!is.na(d)) > 3, drop = FALSE]), "Descriptives"), tbl(stats::cor(d, use = "pairwise"), "Correlations")))))
   if (calc == "power") return(done(list(section("Final results", "Sample size and power", tbl(power_table(c(set, n = nrow(d))), "Overview"), note("Inverse square root method (Kock & Hadaya 2018). Your data file has ", nrow(d), " observations.")))))
 
-  m <- build_model(q$model, cols)
+  m <- build_model(q$model, cols); m$cor <- q$model$correlations
   w <- if (length(set$weight) && nzchar(set$weight)) d[[set$weight]]
   p <- prepare_data(d, m, set, w); X <- p$X; w <- p$w
   if (!is.null(w) && !(calc %in% c("pls", "bootstrap"))) fail("A weighting vector is available for the PLS-SEM algorithm and bootstrapping only.")

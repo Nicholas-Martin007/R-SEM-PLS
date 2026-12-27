@@ -1,0 +1,20 @@
+{"about":{"name":"Corporate reputation","text":"344 mobile phone customers. The standard teaching example for PLS-SEM, with reflective, formative, moderation and multigroup data."},
+"csv":"corporate_reputation.csv","missing":"-99","models":[
+{"name":"Simple model","type":"pls","constructs":[
+{"name":"COMP","mode":"A","x":300,"y":170,"side":"left","indicators":["comp_1","comp_2","comp_3"]},
+{"name":"LIKE","mode":"A","x":300,"y":430,"side":"left","indicators":["like_1","like_2","like_3"]},
+{"name":"CUSA","mode":"A","x":580,"y":300,"side":"bottom","indicators":["cusa"]},
+{"name":"CUSL","mode":"A","x":860,"y":300,"side":"right","indicators":["cusl_1","cusl_2","cusl_3"]}],
+"paths":[["COMP","CUSA"],["COMP","CUSL"],["LIKE","CUSA"],["LIKE","CUSL"],["CUSA","CUSL"]],"interactions":[],"copulas":[]},
+{"name":"Extended model with moderation","type":"pls","constructs":[
+{"name":"QUAL","mode":"B","x":280,"y":170,"side":"left","indicators":["qual_1","qual_2","qual_3","qual_4","qual_5","qual_6","qual_7","qual_8"]},
+{"name":"PERF","mode":"B","x":280,"y":430,"side":"left","indicators":["perf_1","perf_2","perf_3","perf_4","perf_5"]},
+{"name":"CSOR","mode":"B","x":280,"y":650,"side":"left","indicators":["csor_1","csor_2","csor_3","csor_4","csor_5"]},
+{"name":"ATTR","mode":"B","x":280,"y":830,"side":"left","indicators":["attr_1","attr_2","attr_3"]},
+{"name":"COMP","mode":"A","x":640,"y":250,"side":"top","indicators":["comp_1","comp_2","comp_3"]},
+{"name":"LIKE","mode":"A","x":640,"y":810,"side":"bottom","indicators":["like_1","like_2","like_3"]},
+{"name":"CUSA","mode":"A","x":900,"y":470,"side":"bottom","indicators":["cusa"]},
+{"name":"CUSL","mode":"A","x":1190,"y":470,"side":"right","indicators":["cusl_1","cusl_2","cusl_3"]},
+{"name":"SC","mode":"A","x":1080,"y":180,"side":"top","indicators":["switch_1","switch_2","switch_3","switch_4"]}],
+"paths":[["QUAL","COMP"],["QUAL","LIKE"],["PERF","COMP"],["PERF","LIKE"],["CSOR","COMP"],["CSOR","LIKE"],["ATTR","COMP"],["ATTR","LIKE"],["COMP","CUSA"],["COMP","CUSL"],["LIKE","CUSA"],["LIKE","CUSL"],["CUSA","CUSL"],["SC","CUSL"]],
+"interactions":[{"name":"SC x CUSA","factors":["CUSA","SC"],"target":"CUSL"}],"copulas":[]}]}

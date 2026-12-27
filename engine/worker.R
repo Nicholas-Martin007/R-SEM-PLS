@@ -6,7 +6,7 @@ for (f in c("core.R", "methods.R", "report.R", "other_models.R")) source(file.pa
 main <- function(q) {
   set <- q$settings %||% list(); cols <- as.character(unlist(q$columns))
   d <- utils::read.csv(q$csv, header = FALSE, na.strings = c("", "NA"), colClasses = "numeric"); names(d) <- cols
-  calc <- q$calc; done <- function(sections, canvas = NULL, ...) list(sections = sections, canvas = canvas, ...)
+  calc <- q$calc; done <- function(sections, canvas = NULL, ...) list(sections = Filter(Negate(is.null), sections), canvas = canvas, ...)
 
   # Methods that work on variables instead of a path model
   if (calc == "regression") return(done(regression(d, set$dependent, as.character(unlist(set$independent)), set)))
